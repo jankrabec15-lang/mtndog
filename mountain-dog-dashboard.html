@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOUNTAIN DOG // OPERATOR DASHBOARD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #0a0d10;
+    --bg-1: #11161c;
+    --bg-2: #161d25;
+    --bg-3: #1d2630;
+    --line: #2a3441;
+    --line-hot: #3a4858;
+    --ink: #e8ecf1;
+    --ink-2: #a8b3c1;
+    --ink-3: #6b7889;
+    --ink-4: #495565;
+    --signal: #ff8a3d;
+    --signal-hot: #ff5a1f;
+    --green: #5dd39e;
+    --yellow: #f5c451;
+    --red: #ef5a5a;
+    --blue: #6ab7ff;
+    --topaz: #ffb454;
+    --grid: rgba(255, 138, 61, 0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--bg-0);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-attachment: fixed;
+  }
+
+  .display { font-family: 'Oswald', sans-serif; letter-spacing: 0.04em; }
+
+  /* TOP BAR */
+  .topbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 28px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .topbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar .logo-mark {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--signal);
+    transform: rotate(45deg);
+    position: relative;
+  }
+  .topbar .logo-mark::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    background: var(--signal);
+  }
+  .topbar h1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.18em;
+    line-height: 1;
+  }
+  .topbar h1 small {
+    display: block;
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-top: 4px;
+    letter-spacing: 0.3em;
+  }
+  .topbar .clock {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .topbar .clock .time {
+    font-size: 20px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .topbar .actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    padding: 8px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .btn:hover { border-color: var(--signal); color: var(--ink); }
+  .btn-primary { background: var(--signal); color: var(--bg-0); border-color: var(--signal); }
+  .btn-primary:hover { background: var(--signal-hot); border-color: var(--signal-hot); color: var(--bg-0); }
+  .btn-danger:hover { border-color: var(--red); color: var(--red); }
+
+  /* PHASE BAR */
+  .phasebar {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 28px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .phasebar .label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--ink-3);
+  }
+  .phasebar .day-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--signal);
+    letter-spacing: 0.05em;
+  }
+  .phasebar .day-num span { color: var(--ink-3); font-size: 14px; }
+  .phase-track {
+    height: 8px;
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .phase-track::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(90deg, transparent 0, transparent 11.11%, rgba(255,255,255,0.05) 11.11%, rgba(255,255,255,0.05) calc(11.11% + 1px));
+  }
+  .phase-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--signal), var(--topaz));
+    box-shadow: 0 0 12px rgba(255, 138, 61, 0.4);
+    transition: width 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .phase-block {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--ink-2);
+    padding: 4px 10px;
+    border: 1px solid var(--line-hot);
+  }
+  .phase-block.current { background: var(--signal); color: var(--bg-0); border-color: var(--signal); }
+
+  /* MAIN */
+  main {
+    padding: 24px 28px 80px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .row {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .row.r-2 { grid-template-columns: 1fr 1fr; }
+  .row.r-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .row.r-2-1 { grid-template-columns: 2fr 1fr; }
+  .row.r-1-2 { grid-template-columns: 1fr 2fr; }
+  @media (max-width: 1100px) {
+    .row.r-2, .row.r-3, .row.r-2-1, .row.r-1-2 { grid-template-columns: 1fr; }
+  }
+
+  /* PANEL */
+  .panel {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 12px; height: 12px;
+    border-top: 2px solid var(--signal);
+    border-left: 2px solid var(--signal);
+  }
+  .panel::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 12px; height: 12px;
+    border-bottom: 2px solid var(--signal);
+    border-right: 2px solid var(--signal);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-2);
+  }
+  .panel-head h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--ink-2);
+  }
+  .panel-head h2 .code {
+    color: var(--signal);
+    margin-right: 8px;
+  }
+  .panel-head .meta {
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.15em;
+  }
+  .panel-body { padding: 16px; }
+
+  /* TRAFFIC LIGHT */
+  .traffic {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    background: var(--bg-2);
+    border-left: 4px solid var(--green);
+    transition: border-color 0.3s;
+  }
+  .traffic.yellow { border-left-color: var(--yellow); }
+  .traffic.red { border-left-color: var(--red); }
+  .traffic-light {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 24px var(--green);
+    flex-shrink: 0;
+    position: relative;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .traffic.yellow .traffic-light { background: var(--yellow); box-shadow: 0 0 24px var(--yellow); }
+  .traffic.red .traffic-light { background: var(--red); box-shadow: 0 0 24px var(--red); }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  .traffic-text .status-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .traffic-text .status-rule {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+
+  /* TODAY METRICS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    margin-top: 16px;
+  }
+  @media (max-width: 800px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .metric {
+    background: var(--bg-1);
+    padding: 16px 14px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .metric:hover { background: var(--bg-2); }
+  .metric-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .metric-label .unit { color: var(--ink-4); }
+  .metric-value {
+    font-family: 'Oswald', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .metric-value.empty { color: var(--ink-4); }
+  .metric-value .small { font-size: 14px; color: var(--ink-3); font-weight: 500; }
+  .metric-bar {
+    margin-top: 10px;
+    height: 3px;
+    background: var(--bg-3);
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-bar-fill {
+    height: 100%;
+    background: var(--signal);
+    transition: width 0.4s;
+  }
+  .metric.pain .metric-bar-fill { background: var(--green); }
+  .metric.pain.medium .metric-bar-fill { background: var(--yellow); }
+  .metric.pain.high .metric-bar-fill { background: var(--red); }
+  .metric.energy .metric-bar-fill { background: var(--blue); }
+  .metric.cravings .metric-bar-fill { background: var(--signal); }
+  .metric.sleep .metric-bar-fill { background: var(--topaz); }
+
+  /* QUICK INPUT */
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+    padding: 14px;
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 900px) { .input-row { grid-template-columns: 1fr 1fr; } }
+
+  .input-field { display: flex; flex-direction: column; gap: 4px; }
+  .input-field label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: var(--ink-3);
+  }
+  .input-field input, .input-field select {
+    background: var(--bg-0);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input-field input:focus, .input-field select:focus { border-color: var(--signal); }
+  .input-field input[type="number"] { -moz-appearance: textfield; }
+  .input-field input[type="number"]::-webkit-outer-spin-button,
+  .input-field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* ALCOHOL STREAK */
+  .streak {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .streak::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 180, 84, 0.08), transparent 70%);
+  }
+  .streak-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .streak-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--topaz);
+    text-shadow: 0 0 30px rgba(255, 180, 84, 0.3);
+    position: relative;
+  }
+  .streak-unit {
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.3em;
+    margin-top: 8px;
+    position: relative;
+  }
+  .streak-target {
+    margin-top: 14px;
+    height: 4px;
+    background: var(--bg-3);
+    position: relative;
+    overflow: hidden;
+  }
+  .streak-target-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--topaz), var(--signal));
+    box-shadow: 0 0 10px rgba(255, 180, 84, 0.5);
+    transition: width 0.6s;
+  }
+  .streak-target-text {
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-top: 6px;
+    letter-spacing: 0.2em;
+  }
+
+  /* MD SCORE */
+  .mdscore {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 20px;
+  }
+  .mdscore-ring {
+    width: 160px;
+    height: 160px;
+    position: relative;
+  }
+  .mdscore-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .mdscore-num .n {
+    font-family: 'Oswald', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--signal);
+  }
+  .mdscore-num .l {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+  .mdscore-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .md-bar {
+    display: grid;
+    grid-template-columns: 110px 1fr 40px;
+    gap: 10px;
+    align-items: center;
+    font-size: 11px;
+  }
+  .md-bar-label { color: var(--ink-2); letter-spacing: 0.1em; }
+  .md-bar-label .w { color: var(--ink-4); margin-left: 4px; }
+  .md-bar-track { height: 6px; background: var(--bg-3); position: relative; }
+  .md-bar-fill {
+    height: 100%;
+    background: var(--signal);
+    transition: width 0.5s;
+  }
+  .md-bar.cons .md-bar-fill { background: var(--signal); }
+  .md-bar.sob .md-bar-fill { background: var(--topaz); }
+  .md-bar.rec .md-bar-fill { background: var(--green); }
+  .md-bar.mob .md-bar-fill { background: var(--blue); }
+  .md-bar.mis .md-bar-fill { background: #b794f6; }
+  .md-bar-val { color: var(--ink); font-weight: 700; text-align: right; font-size: 12px; }
+
+  /* MISSIONS */
+  .missions {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--line);
+  }
+  @media (max-width: 800px) { .missions { grid-template-columns: 1fr 1fr; } }
+
+  .mission {
+    background: var(--bg-1);
+    padding: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .mission:hover { background: var(--bg-2); }
+  .mission-code {
+    font-family: 'Oswald', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--ink-4);
+    line-height: 1;
+  }
+  .mission-name {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--ink-3);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+  .mission-target {
+    font-size: 18px;
+    color: var(--ink);
+    margin-top: 12px;
+    font-weight: 700;
+    font-family: 'Oswald', sans-serif;
+  }
+  .mission-target span { color: var(--ink-4); font-size: 13px; }
+  .mission.complete { background: var(--bg-2); }
+  .mission.complete .mission-code { color: var(--signal); }
+  .mission.complete::after {
+    content: '✓';
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    color: var(--signal);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .mission-checks {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .mission-check {
+    flex: 1;
+    height: 8px;
+    background: var(--bg-3);
+    border: 1px solid var(--line-hot);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .mission-check.done { background: var(--signal); border-color: var(--signal); }
+
+  .week-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+  }
+  .week-progress-text {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--ink-2);
+  }
+  .week-progress-text strong { color: var(--signal); font-size: 18px; }
+  .week-progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-3);
+    position: relative;
+  }
+  .week-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--signal), var(--topaz));
+    transition: width 0.5s;
+  }
+  .week-progress-pct {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* CHARTS */
+  .chart-container {
+    padding: 16px;
+    background: var(--bg-1);
+    position: relative;
+  }
+  .chart-svg { display: block; width: 100%; }
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    padding: 0 16px 12px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-3);
+  }
+  .chart-legend .item { display: flex; align-items: center; gap: 6px; }
+  .chart-legend .swatch { width: 10px; height: 2px; }
+
+  /* CORRELATIONS */
+  .corr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+  }
+  @media (max-width: 800px) { .corr-grid { grid-template-columns: 1fr; } }
+  .corr-cell {
+    background: var(--bg-1);
+    padding: 16px;
+  }
+  .corr-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .corr-value {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .corr-value.pos { color: var(--red); }
+  .corr-value.neg { color: var(--green); }
+  .corr-value.neutral { color: var(--ink-3); }
+  .corr-interpretation {
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+  .corr-bar {
+    margin-top: 10px;
+    height: 4px;
+    background: var(--bg-3);
+    position: relative;
+  }
+  .corr-bar-axis {
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    bottom: -2px;
+    width: 1px;
+    background: var(--ink-4);
+  }
+  .corr-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--red);
+  }
+  .corr-bar-fill.neg { background: var(--green); }
+
+  /* RED FLAGS */
+  .flags {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--line);
+  }
+  .flag {
+    background: var(--bg-1);
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    transition: background 0.15s;
+  }
+  .flag.active {
+    background: rgba(239, 90, 90, 0.08);
+    border-left: 3px solid var(--red);
+  }
+  .flag-icon {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line-hot);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--ink-4);
+  }
+  .flag.active .flag-icon { border-color: var(--red); color: var(--red); }
+  .flag-text {
+    font-size: 12px;
+    color: var(--ink-2);
+    letter-spacing: 0.05em;
+  }
+  .flag.active .flag-text { color: var(--ink); }
+  .flag-status {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-4);
+  }
+  .flag.active .flag-status { color: var(--red); }
+
+  /* WINS */
+  .wins-input {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    padding: 14px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+  }
+  @media (max-width: 800px) { .wins-input { grid-template-columns: 1fr; } }
+  .wins-input select, .wins-input input {
+    background: var(--bg-0);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+  }
+  .wins-input select:focus, .wins-input input:focus { border-color: var(--signal); }
+  .wins-list {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .wins-list::-webkit-scrollbar { width: 6px; }
+  .wins-list::-webkit-scrollbar-track { background: var(--bg-1); }
+  .wins-list::-webkit-scrollbar-thumb { background: var(--line-hot); }
+  .win {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.15s;
+  }
+  .win:hover { background: var(--bg-2); }
+  .win-tag {
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    padding: 3px 8px;
+    background: var(--bg-3);
+    color: var(--signal);
+    border: 1px solid var(--line-hot);
+  }
+  .win-tag.pr { color: var(--topaz); }
+  .win-tag.painfree { color: var(--green); }
+  .win-tag.photo { color: var(--blue); }
+  .win-tag.note { color: var(--ink-2); }
+  .win-text { font-size: 12px; color: var(--ink); }
+  .win-date { font-size: 10px; color: var(--ink-4); letter-spacing: 0.1em; }
+  .win-del {
+    background: transparent;
+    border: none;
+    color: var(--ink-4);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+  .win-del:hover { color: var(--red); }
+
+  /* FOOTER */
+  footer {
+    padding: 24px 28px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--ink-4);
+    letter-spacing: 0.3em;
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+
+  /* PILLAR (Identity bar) */
+  .pillar {
+    display: flex;
+    gap: 28px;
+    padding: 14px 28px;
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-0));
+    border-bottom: 1px solid var(--line);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--ink-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pillar::-webkit-scrollbar { display: none; }
+  .pillar span { white-space: nowrap; }
+  .pillar span::before { content: '◆ '; color: var(--signal); margin-right: 6px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-2);
+    border: 1px solid var(--signal);
+    border-left: 4px solid var(--signal);
+    padding: 12px 18px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    z-index: 1000;
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(.2,.8,.2,1);
+  }
+  .toast.show { transform: translateX(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark"></div>
+    <h1>MOUNTAIN DOG ENGINE
+      <small>OPERATOR // 90-DAY PROGRAM</small>
+    </h1>
+  </div>
+  <div class="clock">
+    <div>
+      <div class="time" id="clock-time">--:--</div>
+      <div id="clock-date" style="font-size:10px;letter-spacing:0.2em;color:var(--ink-3);">--</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="export-btn">EXPORT JSON</button>
+    <button class="btn" id="import-btn">IMPORT</button>
+    <button class="btn btn-danger" id="reset-btn">RESET</button>
+    <input type="file" id="import-file" accept="application/json" style="display:none">
+  </div>
+</header>
+
+<div class="pillar">
+  <span>PAIN-RESILIENT</span>
+  <span>MOBILE</span>
+  <span>USEFUL</span>
+  <span>ENDURANCE-BUILT</span>
+  <span>STRONG FATHER</span>
+  <span>OUTDOOR ATHLETE</span>
+  <span>NOT SHREDDED — CAPABLE</span>
+</div>
+
+<div class="phasebar">
+  <div>
+    <div class="label">PHASE DAY</div>
+    <div class="day-num"><span id="phase-day">01</span><span>/90</span></div>
+  </div>
+  <div class="phase-track">
+    <div class="phase-fill" id="phase-fill" style="width:1.1%"></div>
+  </div>
+  <div class="phase-block" id="phase-block-1">PHASE 01 // FOUNDATION</div>
+  <div class="phase-block" id="phase-block-current">D-<span id="days-left">89</span> REMAINING</div>
+</div>
+
+<main>
+
+  <!-- DASHBOARD 1: TODAY -->
+  <div class="row r-2-1">
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="code">01</span>TODAY // VITALS</h2>
+        <div class="meta" id="today-date">—</div>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <div style="padding:18px;">
+          <div class="traffic" id="traffic">
+            <div class="traffic-light"></div>
+            <div class="traffic-text">
+              <div class="status-label" id="traffic-label">GREEN // GO</div>
+              <div class="status-rule" id="traffic-rule">Pain 0–3 // Train as planned. Full intensity available.</div>
+            </div>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric" data-metric="weight">
+            <div class="metric-label"><span>WEIGHT</span><span class="unit">KG</span></div>
+            <div class="metric-value empty" id="m-weight">—</div>
+            <div class="metric-bar"><div class="metric-bar-fill" id="m-weight-bar" style="width:0%"></div></div>
+          </div>
+          <div class="metric pain" data-metric="pain">
+            <div class="metric-label"><span>PAIN</span><span class="unit">0–10</span></div>
+            <div class="metric-value empty" id="m-pain">—</div>
+            <div class="metric-bar"><div class="metric-bar-fill" id="m-pain-bar" style="width:0%"></div></div>
+          </div>
+          <div class="metric energy" data-metric="energy">
+            <div class="metric-label"><span>ENERGY</span><span class="unit">0–10</span></div>
+            <div class="metric-value empty" id="m-energy">—</div>
+            <div class="metric-bar"><div class="metric-bar-fill" id="m-energy-bar" style="width:0%"></div></div>
+          </div>
+          <div class="metric cravings" data-metric="cravings">
+            <div class="metric-label"><span>CRAVINGS</span><span class="unit">0–10</span></div>
+            <div class="metric-value empty" id="m-cravings">—</div>
+            <div class="metric-bar"><div class="metric-bar-fill" id="m-cravings-bar" style="width:0%"></div></div>
+          </div>
+          <div class="metric sleep" data-metric="sleep" style="grid-column: span 2;">
+            <div class="metric-label"><span>SLEEP</span><span class="unit">HOURS</span></div>
+            <div class="metric-value empty" id="m-sleep">—</div>
+            <div class="metric-bar"><div class="metric-bar-fill" id="m-sleep-bar" style="width:0%"></div></div>
+          </div>
+          <div class="metric" data-metric="mobility" style="grid-column: span 2;">
+            <div class="metric-label"><span>MOBILITY // 10 MIN</span><span class="unit" id="mob-status">—</span></div>
+            <div class="metric-value empty" id="m-mob-streak">—</div>
+            <div class="metric-bar"><div class="metric-bar-fill" id="m-mob-bar" style="width:0%; background: var(--blue);"></div></div>
+          </div>
+        </div>
+
+        <form id="checkin-form" class="input-row">
+          <div class="input-field">
+            <label>WEIGHT</label>
+            <input type="number" step="0.1" id="in-weight" placeholder="109.0">
+          </div>
+          <div class="input-field">
+            <label>PAIN 0–10</label>
+            <input type="number" step="1" min="0" max="10" id="in-pain" placeholder="0">
+          </div>
+          <div class="input-field">
+            <label>ENERGY</label>
+            <input type="number" step="1" min="0" max="10" id="in-energy" placeholder="0">
+          </div>
+          <div class="input-field">
+            <label>CRAVINGS</label>
+            <input type="number" step="1" min="0" max="10" id="in-cravings" placeholder="0">
+          </div>
+          <div class="input-field">
+            <label>SLEEP H</label>
+            <input type="number" step="0.5" min="0" max="14" id="in-sleep" placeholder="7.5">
+          </div>
+          <button type="submit" class="btn btn-primary">CHECK IN</button>
+        </form>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1px; background: var(--line); border-top: 1px solid var(--line);">
+          <button class="btn" id="toggle-mobility" style="border:none; padding:14px; background:var(--bg-2);">▶ MOBILITY DONE — 10 MIN</button>
+          <button class="btn" id="toggle-alcohol" style="border:none; padding:14px; background:var(--bg-2);">⊘ NO ALCOHOL TODAY</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="code">02</span>SOBER STREAK</h2>
+          <div class="meta">TARGET // 90</div>
+        </div>
+        <div class="streak">
+          <div class="streak-label">DAYS WITHOUT ALCOHOL</div>
+          <div class="streak-num" id="streak-num">0</div>
+          <div class="streak-unit">DAYS</div>
+          <div class="streak-target">
+            <div class="streak-target-fill" id="streak-target-fill" style="width:0%"></div>
+          </div>
+          <div class="streak-target-text"><span id="streak-pct">0</span>% TO 90-DAY MARK</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="code">03</span>MD SCORE</h2>
+          <div class="meta" id="md-tier">—</div>
+        </div>
+        <div class="mdscore">
+          <div class="mdscore-ring">
+            <svg viewBox="0 0 160 160" width="160" height="160">
+              <circle cx="80" cy="80" r="68" fill="none" stroke="var(--bg-3)" stroke-width="10"/>
+              <circle id="md-ring" cx="80" cy="80" r="68" fill="none" stroke="url(#md-gradient)" stroke-width="10"
+                stroke-dasharray="427" stroke-dashoffset="427" transform="rotate(-90 80 80)" stroke-linecap="butt"/>
+              <defs>
+                <linearGradient id="md-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ff5a1f"/>
+                  <stop offset="100%" stop-color="#ffb454"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="mdscore-num">
+              <div class="n" id="md-num">0</div>
+              <div class="l">SCORE</div>
+            </div>
+          </div>
+          <div class="mdscore-breakdown">
+            <div class="md-bar cons">
+              <div class="md-bar-label">CONSISTENCY<span class="w">×30</span></div>
+              <div class="md-bar-track"><div class="md-bar-fill" id="md-cons" style="width:0%"></div></div>
+              <div class="md-bar-val" id="md-cons-v">0</div>
+            </div>
+            <div class="md-bar sob">
+              <div class="md-bar-label">SOBRIETY<span class="w">×25</span></div>
+              <div class="md-bar-track"><div class="md-bar-fill" id="md-sob" style="width:0%"></div></div>
+              <div class="md-bar-val" id="md-sob-v">0</div>
+            </div>
+            <div class="md-bar rec">
+              <div class="md-bar-label">RECOVERY<span class="w">×20</span></div>
+              <div class="md-bar-track"><div class="md-bar-fill" id="md-rec" style="width:0%"></div></div>
+              <div class="md-bar-val" id="md-rec-v">0</div>
+            </div>
+            <div class="md-bar mob">
+              <div class="md-bar-label">MOBILITY<span class="w">×15</span></div>
+              <div class="md-bar-track"><div class="md-bar-fill" id="md-mob" style="width:0%"></div></div>
+              <div class="md-bar-val" id="md-mob-v">0</div>
+            </div>
+            <div class="md-bar mis">
+              <div class="md-bar-label">MISSIONS<span class="w">×10</span></div>
+              <div class="md-bar-track"><div class="md-bar-fill" id="md-mis" style="width:0%"></div></div>
+              <div class="md-bar-val" id="md-mis-v">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD 2: MISSIONS -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2><span class="code">04</span>WEEKLY MISSIONS</h2>
+      <div class="meta" id="week-range">WEEK —</div>
+    </div>
+    <div class="missions" id="missions-grid"></div>
+    <div class="week-progress">
+      <div class="week-progress-text">WEEK COMPLETION // <strong id="week-done">0</strong>/8</div>
+      <div class="week-progress-track"><div class="week-progress-fill" id="week-fill" style="width:0%"></div></div>
+      <div class="week-progress-pct" id="week-pct">0%</div>
+    </div>
+  </div>
+
+  <div style="height:16px;"></div>
+
+  <!-- DASHBOARD 3 & 4: CHARTS -->
+  <div class="row r-2">
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="code">05</span>BODY TREND // 90D</h2>
+        <div class="meta" id="weight-meta">— KG</div>
+      </div>
+      <div class="chart-legend">
+        <div class="item"><div class="swatch" style="background:var(--signal);"></div>DAILY</div>
+        <div class="item"><div class="swatch" style="background:var(--blue);"></div>7-DAY AVG</div>
+        <div class="item"><div class="swatch" style="background:var(--ink-4); height:1px; border-top:1px dashed var(--ink-4);"></div>TREND</div>
+      </div>
+      <div class="chart-container">
+        <svg id="weight-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="code">06</span>PAIN PROFILE // 90D</h2>
+        <div class="meta" id="pain-meta">AVG —</div>
+      </div>
+      <div class="chart-legend">
+        <div class="item"><div class="swatch" style="background:var(--red);"></div>PAIN</div>
+        <div class="item"><div class="swatch" style="background:var(--green);"></div>SLEEP</div>
+        <div class="item"><div class="swatch" style="background:var(--signal);"></div>TRAINING</div>
+      </div>
+      <div class="chart-container">
+        <svg id="pain-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="row r-1-2">
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="code">07</span>RED FLAGS</h2>
+        <div class="meta" id="flag-count">0 ACTIVE</div>
+      </div>
+      <div class="flags" id="flags-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="code">08</span>CORRELATIONS // PAIN VS.</h2>
+        <div class="meta" id="corr-meta">SBÍRÁM DATA</div>
+      </div>
+      <div class="corr-grid">
+        <div class="corr-cell">
+          <div class="corr-label">TRAINING LOAD</div>
+          <div class="corr-value neutral" id="corr-train">—</div>
+          <div class="corr-interpretation" id="corr-train-int">Sbírám data</div>
+          <div class="corr-bar"><div class="corr-bar-axis"></div><div class="corr-bar-fill" id="corr-train-bar" style="width:0; left:50%;"></div></div>
+        </div>
+        <div class="corr-cell">
+          <div class="corr-label">SLEEP HOURS</div>
+          <div class="corr-value neutral" id="corr-sleep">—</div>
+          <div class="corr-interpretation" id="corr-sleep-int">Sbírám data</div>
+          <div class="corr-bar"><div class="corr-bar-axis"></div><div class="corr-bar-fill" id="corr-sleep-bar" style="width:0; left:50%;"></div></div>
+        </div>
+        <div class="corr-cell">
+          <div class="corr-label">ALCOHOL (LAG)</div>
+          <div class="corr-value neutral" id="corr-alc">—</div>
+          <div class="corr-interpretation" id="corr-alc-int">90-day abstinence</div>
+          <div class="corr-bar"><div class="corr-bar-axis"></div><div class="corr-bar-fill" id="corr-alc-bar" style="width:0; left:50%;"></div></div>
+        </div>
+      </div>
+      <div style="padding:12px 16px; font-size:10px; color:var(--ink-4); letter-spacing:0.1em; border-top:1px solid var(--line); background:var(--bg-2);">
+        PEARSON r // -1 = SILNĚ NEPŘÍMO ÚMĚRNÉ // +1 = SILNĚ PŘÍMO ÚMĚRNÉ // POTŘEBA ≥14 DNÍ DAT
+      </div>
+    </div>
+  </div>
+
+  <div style="height:16px;"></div>
+
+  <!-- DASHBOARD 7: WINS -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2><span class="code">09</span>WINS LOG</h2>
+      <div class="meta" id="wins-count">0 LOGGED</div>
+    </div>
+    <form id="win-form" class="wins-input">
+      <select id="win-type">
+        <option value="PR">PR // Personal Record</option>
+        <option value="PAINFREE">PAIN-FREE MILESTONE</option>
+        <option value="PHOTO">PHOTO / VISUAL</option>
+        <option value="NOTE">NOTE</option>
+      </select>
+      <input type="text" id="win-text" placeholder="Co se povedlo? (např. 'První 90min ride bez bolesti')" required>
+      <button type="submit" class="btn btn-primary">LOG WIN</button>
+    </form>
+    <div class="wins-list" id="wins-list"></div>
+  </div>
+
+</main>
+
+<footer>
+  MOUNTAIN DOG // OPERATOR DASHBOARD // v1.0 // DATA: LOCAL ONLY // EXPORT REGULARLY
+</footer>
+
+<div class="toast" id="toast">SAVED</div>
+
+<script>
+/* =================================================================
+   MOUNTAIN DOG OPERATOR DASHBOARD
+   Single-file vanilla JS. All state in localStorage.
+   ================================================================= */
+
+const STORAGE_KEY = 'mtndog_v1';
+const START_KEY = 'mtndog_start';
+
+const MISSIONS = [
+  { code: 'A', name: 'ENGINE RIDE', target: 2, color: '#ff8a3d' },
+  { code: 'B', name: 'POOL', target: 2, color: '#6ab7ff' },
+  { code: 'C', name: 'LEG STRENGTH', target: 1, color: '#ffb454' },
+  { code: 'D', name: 'TRX / CALI', target: 2, color: '#b794f6' },
+  { code: 'E', name: 'RUN OR SKATE', target: 1, color: '#5dd39e' },
+];
+const MISSION_TARGET_TOTAL = MISSIONS.reduce((s, m) => s + m.target, 0); // 8
+
+const MD_WEIGHTS = { cons: 30, sob: 25, rec: 20, mob: 15, mis: 10 };
+
+/* ---------- STATE ---------- */
+let state = loadState();
+if (!state.start) {
+  state.start = todayISO();
+  saveState();
+}
+
+function todayISO(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { start: null, days: {}, wins: [], weeks: {} };
+    return JSON.parse(raw);
+  } catch (e) {
+    return { start: null, days: {}, wins: [], weeks: {} };
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getDay(date) {
+  if (!state.days[date]) {
+    state.days[date] = {
+      weight: null, pain: null, energy: null,
+      cravings: null, sleep: null,
+      mobility: false, alcohol: false, training: null
+    };
+  }
+  return state.days[date];
+}
+
+function getWeekKey(date) {
+  // Monday-based week
+  const d = new Date(date);
+  const day = d.getDay() || 7;
+  d.setDate(d.getDate() - day + 1);
+  return todayISO(d);
+}
+
+function getWeek(weekKey) {
+  if (!state.weeks[weekKey]) {
+    state.weeks[weekKey] = {
+      A: 0, B: 0, C: 0, D: 0, E: 0
+    };
+  }
+  return state.weeks[weekKey];
+}
+
+/* ---------- DATE UTILS ---------- */
+function daysBetween(a, b) {
+  const ms = (new Date(b) - new Date(a));
+  return Math.floor(ms / (1000 * 60 * 60 * 24));
+}
+
+function addDays(date, n) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + n);
+  return todayISO(d);
+}
+
+function phaseDay() {
+  return Math.min(90, daysBetween(state.start, todayISO()) + 1);
+}
+
+/* ---------- CLOCK ---------- */
+function tickClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock-time').textContent = `${hh}:${mm}`;
+  const days = ['NE', 'PO', 'ÚT', 'ST', 'ČT', 'PÁ', 'SO'];
+  const dStr = `${days[now.getDay()]} ${String(now.getDate()).padStart(2,'0')}.${String(now.getMonth()+1).padStart(2,'0')}.${now.getFullYear()}`;
+  document.getElementById('clock-date').textContent = dStr;
+  document.getElementById('today-date').textContent = dStr;
+}
+setInterval(tickClock, 1000 * 30);
+tickClock();
+
+/* ---------- PHASE BAR ---------- */
+function renderPhase() {
+  const d = phaseDay();
+  document.getElementById('phase-day').textContent = String(d).padStart(2, '0');
+  document.getElementById('days-left').textContent = Math.max(0, 90 - d);
+  document.getElementById('phase-fill').style.width = `${(d / 90) * 100}%`;
+
+  // Phase blocks: 1-30 Foundation, 31-60 Build, 61-90 Operator
+  let label = 'PHASE 01 // FOUNDATION';
+  if (d > 60) label = 'PHASE 03 // OPERATOR';
+  else if (d > 30) label = 'PHASE 02 // BUILD';
+  document.getElementById('phase-block-1').textContent = label;
+}
+
+/* ---------- TRAFFIC LIGHT ---------- */
+function renderTraffic() {
+  const today = getDay(todayISO());
+  const el = document.getElementById('traffic');
+  const labelEl = document.getElementById('traffic-label');
+  const ruleEl = document.getElementById('traffic-rule');
+
+  el.classList.remove('yellow', 'red');
+  if (today.pain === null) {
+    labelEl.textContent = 'STANDBY // CHECK IN';
+    ruleEl.textContent = 'Zadej pain score, abys aktivoval traffic light.';
+    return;
+  }
+  if (today.pain >= 7) {
+    el.classList.add('red');
+    labelEl.textContent = 'RED // RECOVERY ONLY';
+    ruleEl.textContent = 'Pain ≥7. Pouze recovery: chůze, dech, sauna, mobilita. Žádný trénink.';
+  } else if (today.pain >= 4) {
+    el.classList.add('yellow');
+    labelEl.textContent = 'YELLOW // NO INTENSITY';
+    ruleEl.textContent = 'Pain 4–6. Pouze nízká intenzita (Z2 cardio, pool, mobility). Žádné intervaly.';
+  } else {
+    labelEl.textContent = 'GREEN // GO';
+    ruleEl.textContent = 'Pain 0–3. Trénuj dle plánu. Pamatuj — stop na 80 %.';
+  }
+}
+
+/* ---------- METRICS ---------- */
+function renderMetrics() {
+  const today = getDay(todayISO());
+
+  setMetric('weight', today.weight, 'kg', val => {
+    if (val === null) return [0, 'empty'];
+    return [Math.max(0, Math.min(100, ((val - 80) / 50) * 100)), ''];
+  });
+
+  const painPct = today.pain === null ? 0 : today.pain * 10;
+  setMetric('pain', today.pain, '', val => [painPct, '']);
+  const painEl = document.querySelector('.metric.pain');
+  painEl.classList.remove('medium', 'high');
+  if (today.pain !== null && today.pain >= 7) painEl.classList.add('high');
+  else if (today.pain !== null && today.pain >= 4) painEl.classList.add('medium');
+
+  setMetric('energy', today.energy, '', val => [val === null ? 0 : val * 10, '']);
+  setMetric('cravings', today.cravings, '', val => [val === null ? 0 : val * 10, '']);
+  setMetric('sleep', today.sleep, 'h', val => [val === null ? 0 : Math.min(100, (val / 9) * 100), '']);
+
+  // Mobility streak
+  let streak = 0;
+  for (let i = 0; i < 90; i++) {
+    const d = addDays(todayISO(), -i);
+    if (state.days[d] && state.days[d].mobility) streak++;
+    else if (i > 0) break;
+    else break;
+  }
+  // Recount cleanly:
+  streak = 0;
+  let cursor = todayISO();
+  while (state.days[cursor] && state.days[cursor].mobility) {
+    streak++;
+    cursor = addDays(cursor, -1);
+  }
+  document.getElementById('m-mob-streak').textContent = streak;
+  document.getElementById('m-mob-streak').classList.toggle('empty', streak === 0);
+  document.getElementById('mob-status').textContent = today.mobility ? 'DONE' : 'PENDING';
+  document.getElementById('m-mob-bar').style.width = `${Math.min(100, (streak / 30) * 100)}%`;
+
+  // Toggle buttons reflect state
+  const mobBtn = document.getElementById('toggle-mobility');
+  if (today.mobility) {
+    mobBtn.textContent = '✓ MOBILITY DONE — 10 MIN';
+    mobBtn.style.color = 'var(--green)';
+  } else {
+    mobBtn.textContent = '▶ MOBILITY DONE — 10 MIN';
+    mobBtn.style.color = '';
+  }
+  const alcBtn = document.getElementById('toggle-alcohol');
+  if (today.alcohol === true) {
+    alcBtn.textContent = '⊘ ALCOHOL LOGGED — STREAK RESET';
+    alcBtn.style.color = 'var(--red)';
+  } else {
+    alcBtn.textContent = '⊘ NO ALCOHOL TODAY';
+    alcBtn.style.color = '';
+  }
+}
+
+function setMetric(name, value, unit, calcBar) {
+  const el = document.getElementById(`m-${name}`);
+  if (value === null || value === undefined) {
+    el.textContent = '—';
+    el.classList.add('empty');
+  } else {
+    el.classList.remove('empty');
+    if (name === 'weight') el.innerHTML = `${value.toFixed(1)}<span class="small">${unit}</span>`;
+    else if (name === 'sleep') el.innerHTML = `${value}<span class="small">${unit}</span>`;
+    else el.textContent = value;
+  }
+  const [pct] = calcBar(value);
+  document.getElementById(`m-${name}-bar`).style.width = `${pct}%`;
+}
+
+/* ---------- STREAK ---------- */
+function renderStreak() {
+  // Sober streak: counts back from today through days where alcohol = false
+  let streak = 0;
+  let cursor = todayISO();
+  // Count today only if user checked "no alcohol" OR if day has any data and alcohol=false
+  while (true) {
+    const dayKey = cursor;
+    const d = state.days[dayKey];
+    if (!d) {
+      // No record yet for this day - count if it's before start, otherwise treat as "missing"
+      if (dayKey < state.start) break;
+      // If today and no data: streak continues from yesterday only if we already counted some
+      if (dayKey === todayISO() && streak === 0) {
+        cursor = addDays(cursor, -1);
+        continue;
+      }
+      break;
+    }
+    if (d.alcohol === true) break;
+    streak++;
+    cursor = addDays(cursor, -1);
+    if (cursor < state.start) break;
+  }
+  document.getElementById('streak-num').textContent = streak;
+  const pct = Math.min(100, (streak / 90) * 100);
+  document.getElementById('streak-target-fill').style.width = `${pct}%`;
+  document.getElementById('streak-pct').textContent = Math.floor(pct);
+}
+
+/* ---------- MISSIONS ---------- */
+function renderMissions() {
+  const wk = getWeekKey(todayISO());
+  const week = getWeek(wk);
+  const grid = document.getElementById('missions-grid');
+  grid.innerHTML = '';
+
+  let done = 0;
+  MISSIONS.forEach(m => {
+    const current = week[m.code] || 0;
+    const isDone = current >= m.target;
+    done += Math.min(current, m.target);
+
+    const card = document.createElement('div');
+    card.className = 'mission' + (isDone ? ' complete' : '');
+
+    const checks = Array.from({ length: m.target }, (_, i) => {
+      return `<div class="mission-check ${i < current ? 'done' : ''}" data-code="${m.code}" data-idx="${i}"></div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="mission-code">${m.code}</div>
+      <div class="mission-name">${m.name}</div>
+      <div class="mission-target">${current}<span>/${m.target}</span></div>
+      <div class="mission-checks">${checks}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll('.mission-check').forEach(c => {
+    c.addEventListener('click', e => {
+      e.stopPropagation();
+      const code = c.dataset.code;
+      const idx = parseInt(c.dataset.idx);
+      const target = MISSIONS.find(m => m.code === code).target;
+      // Toggle logic: if clicked check is currently done, decrement; else set to idx+1
+      if (c.classList.contains('done') && week[code] === idx + 1) {
+        week[code] = idx;
+      } else {
+        week[code] = idx + 1;
+      }
+      saveState();
+      renderAll();
+      toast(`${code} // ${week[code]}/${target}`);
+    });
+  });
+
+  const pct = (done / MISSION_TARGET_TOTAL) * 100;
+  document.getElementById('week-done').textContent = done;
+  document.getElementById('week-fill').style.width = `${pct}%`;
+  document.getElementById('week-pct').textContent = `${Math.round(pct)}%`;
+
+  // Week range label
+  const wkStart = new Date(wk);
+  const wkEnd = new Date(wk);
+  wkEnd.setDate(wkEnd.getDate() + 6);
+  const fmt = d => `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('week-range').textContent = `WEEK // ${fmt(wkStart)} → ${fmt(wkEnd)}`;
+}
+
+/* ---------- CHARTS ---------- */
+function get90DaysData() {
+  const out = [];
+  for (let i = 89; i >= 0; i--) {
+    const date = addDays(todayISO(), -i);
+    out.push({ date, day: state.days[date] || null });
+  }
+  return out;
+}
+
+function renderWeightChart() {
+  const data = get90DaysData();
+  const svg = document.getElementById('weight-chart');
+  const W = 600, H = 240;
+  const padL = 40, padR = 10, padT = 16, padB = 24;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const weights = data.map(d => d.day && d.day.weight ? d.day.weight : null);
+  const valid = weights.filter(w => w !== null);
+  if (valid.length === 0) {
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" fill="var(--ink-4)" text-anchor="middle" font-family="JetBrains Mono" font-size="11" letter-spacing="2">SBÍRÁM DATA // ČEKÁ NA WEIGH-IN</text>`;
+    document.getElementById('weight-meta').textContent = '— KG';
+    return;
+  }
+
+  const minW = Math.floor(Math.min(...valid) - 1);
+  const maxW = Math.ceil(Math.max(...valid) + 1);
+  const range = maxW - minW || 1;
+
+  const x = i => padL + (i / 89) * innerW;
+  const y = v => padT + innerH - ((v - minW) / range) * innerH;
+
+  // 7-day rolling average
+  const avg = weights.map((w, i) => {
+    const start = Math.max(0, i - 6);
+    const slice = weights.slice(start, i + 1).filter(v => v !== null);
+    if (slice.length < 3) return null;
+    return slice.reduce((s, v) => s + v, 0) / slice.length;
+  });
+
+  // Linear trend on valid points
+  const validIdx = weights.map((w, i) => w !== null ? i : -1).filter(i => i >= 0);
+  let trendLine = null;
+  if (validIdx.length >= 5) {
+    const xs = validIdx;
+    const ys = validIdx.map(i => weights[i]);
+    const n = xs.length;
+    const sumX = xs.reduce((s, v) => s + v, 0);
+    const sumY = ys.reduce((s, v) => s + v, 0);
+    const sumXY = xs.reduce((s, v, i) => s + v * ys[i], 0);
+    const sumXX = xs.reduce((s, v) => s + v * v, 0);
+    const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+    const intercept = (sumY - slope * sumX) / n;
+    trendLine = { slope, intercept };
+  }
+
+  // Grid lines
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const gy = padT + (innerH / 4) * i;
+    const gv = maxW - (range / 4) * i;
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="var(--line)" stroke-width="0.5"/>`;
+    grid += `<text x="${padL - 6}" y="${gy + 3}" fill="var(--ink-4)" text-anchor="end" font-family="JetBrains Mono" font-size="9">${gv.toFixed(1)}</text>`;
+  }
+  // X-axis labels every 15 days
+  for (let i = 0; i <= 90; i += 15) {
+    if (i > 89) continue;
+    const gx = x(i);
+    grid += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${H - padB}" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="2 4"/>`;
+    grid += `<text x="${gx}" y="${H - 8}" fill="var(--ink-4)" text-anchor="middle" font-family="JetBrains Mono" font-size="9">D${i + 1}</text>`;
+  }
+
+  // Daily line (with gaps)
+  let dailyPath = '';
+  weights.forEach((w, i) => {
+    if (w === null) return;
+    const cmd = dailyPath === '' || weights[i - 1] === null ? 'M' : 'L';
+    dailyPath += `${cmd}${x(i)},${y(w)} `;
+  });
+
+  // Daily dots
+  let dots = '';
+  weights.forEach((w, i) => {
+    if (w === null) return;
+    dots += `<circle cx="${x(i)}" cy="${y(w)}" r="2" fill="var(--signal)"/>`;
+  });
+
+  // Average line
+  let avgPath = '';
+  avg.forEach((v, i) => {
+    if (v === null) return;
+    const cmd = avgPath === '' ? 'M' : 'L';
+    avgPath += `${cmd}${x(i)},${y(v)} `;
+  });
+
+  // Trend line
+  let trendPath = '';
+  if (trendLine) {
+    const y0 = trendLine.intercept;
+    const y89 = trendLine.intercept + trendLine.slope * 89;
+    trendPath = `<line x1="${x(0)}" y1="${y(y0)}" x2="${x(89)}" y2="${y(y89)}" stroke="var(--ink-4)" stroke-width="1" stroke-dasharray="4 4"/>`;
+  }
+
+  svg.innerHTML = `
+    ${grid}
+    <path d="${dailyPath}" fill="none" stroke="var(--signal)" stroke-width="1.2" opacity="0.7"/>
+    ${dots}
+    <path d="${avgPath}" fill="none" stroke="var(--blue)" stroke-width="2"/>
+    ${trendPath}
+  `;
+
+  const last = valid[valid.length - 1];
+  const first = valid[0];
+  const delta = last - first;
+  const sign = delta >= 0 ? '+' : '';
+  document.getElementById('weight-meta').textContent =
+    `${last.toFixed(1)} KG // ${sign}${delta.toFixed(1)} KG`;
+}
+
+function renderPainChart() {
+  const data = get90DaysData();
+  const svg = document.getElementById('pain-chart');
+  const W = 600, H = 240;
+  const padL = 30, padR = 30, padT = 16, padB = 24;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const pains = data.map(d => d.day && d.day.pain !== null ? d.day.pain : null);
+  const sleeps = data.map(d => d.day && d.day.sleep !== null ? d.day.sleep : null);
+  const trains = data.map(d => {
+    if (!d.day) return 0;
+    return d.day.training ? 1 : 0;
+  });
+
+  const validPain = pains.filter(p => p !== null);
+  if (validPain.length === 0) {
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" fill="var(--ink-4)" text-anchor="middle" font-family="JetBrains Mono" font-size="11" letter-spacing="2">SBÍRÁM DATA // ČEKÁ NA PAIN SCORE</text>`;
+    document.getElementById('pain-meta').textContent = 'AVG —';
+    return;
+  }
+
+  // pain: 0-10 left axis. sleep: 0-10 right axis.
+  const x = i => padL + (i / 89) * innerW;
+  const yPain = v => padT + innerH - (v / 10) * innerH;
+  const ySleep = v => padT + innerH - (v / 12) * innerH;
+
+  let grid = '';
+  for (let i = 0; i <= 5; i++) {
+    const gy = padT + (innerH / 5) * i;
+    const gv = 10 - 2 * i;
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="var(--line)" stroke-width="0.5"/>`;
+    grid += `<text x="${padL - 6}" y="${gy + 3}" fill="var(--ink-4)" text-anchor="end" font-family="JetBrains Mono" font-size="9">${gv}</text>`;
+  }
+  // Right axis (sleep)
+  for (let i = 0; i <= 4; i++) {
+    const gy = padT + (innerH / 4) * i;
+    const gv = 12 - 3 * i;
+    grid += `<text x="${W - padR + 6}" y="${gy + 3}" fill="var(--green)" text-anchor="start" font-family="JetBrains Mono" font-size="9" opacity="0.6">${gv}h</text>`;
+  }
+  // Pain zone shading
+  grid += `<rect x="${padL}" y="${yPain(10)}" width="${innerW}" height="${yPain(7) - yPain(10)}" fill="var(--red)" opacity="0.05"/>`;
+  grid += `<rect x="${padL}" y="${yPain(7)}" width="${innerW}" height="${yPain(4) - yPain(7)}" fill="var(--yellow)" opacity="0.05"/>`;
+  grid += `<rect x="${padL}" y="${yPain(4)}" width="${innerW}" height="${yPain(0) - yPain(4)}" fill="var(--green)" opacity="0.04"/>`;
+
+  // Training markers (bottom)
+  let trainMarks = '';
+  trains.forEach((t, i) => {
+    if (t > 0) {
+      trainMarks += `<rect x="${x(i) - 1}" y="${H - padB - 4}" width="2" height="4" fill="var(--signal)" opacity="0.8"/>`;
+    }
+  });
+
+  // Pain path
+  let painPath = '';
+  pains.forEach((p, i) => {
+    if (p === null) return;
+    const cmd = painPath === '' || pains[i - 1] === null ? 'M' : 'L';
+    painPath += `${cmd}${x(i)},${yPain(p)} `;
+  });
+
+  // Pain dots
+  let painDots = '';
+  pains.forEach((p, i) => {
+    if (p === null) return;
+    const color = p >= 7 ? 'var(--red)' : p >= 4 ? 'var(--yellow)' : 'var(--green)';
+    painDots += `<circle cx="${x(i)}" cy="${yPain(p)}" r="2.5" fill="${color}" stroke="var(--bg-1)" stroke-width="0.5"/>`;
+  });
+
+  // Sleep path
+  let sleepPath = '';
+  sleeps.forEach((s, i) => {
+    if (s === null) return;
+    const cmd = sleepPath === '' || sleeps[i - 1] === null ? 'M' : 'L';
+    sleepPath += `${cmd}${x(i)},${ySleep(s)} `;
+  });
+
+  svg.innerHTML = `
+    ${grid}
+    ${trainMarks}
+    <path d="${sleepPath}" fill="none" stroke="var(--green)" stroke-width="1.5" opacity="0.6"/>
+    <path d="${painPath}" fill="none" stroke="var(--red)" stroke-width="2"/>
+    ${painDots}
+  `;
+
+  const avg = validPain.reduce((s, v) => s + v, 0) / validPain.length;
+  document.getElementById('pain-meta').textContent = `AVG ${avg.toFixed(1)}`;
+}
+
+/* ---------- CORRELATIONS ---------- */
+function pearson(xs, ys) {
+  const pairs = xs.map((x, i) => [x, ys[i]]).filter(([a, b]) => a !== null && b !== null && !isNaN(a) && !isNaN(b));
+  if (pairs.length < 14) return { r: null, n: pairs.length };
+  const n = pairs.length;
+  const xMean = pairs.reduce((s, [a]) => s + a, 0) / n;
+  const yMean = pairs.reduce((s, [, b]) => s + b, 0) / n;
+  let num = 0, dx = 0, dy = 0;
+  pairs.forEach(([a, b]) => {
+    num += (a - xMean) * (b - yMean);
+    dx += (a - xMean) ** 2;
+    dy += (b - yMean) ** 2;
+  });
+  if (dx === 0 || dy === 0) return { r: null, n };
+  return { r: num / Math.sqrt(dx * dy), n };
+}
+
+function renderCorrelations() {
+  const data = get90DaysData();
+  const pains = data.map(d => d.day ? d.day.pain : null);
+  const sleeps = data.map(d => d.day ? d.day.sleep : null);
+  // Training load: simple binary (training day or not), lagged by 1 day (next-day pain)
+  const trainsLagged = data.map((d, i) => {
+    if (i === 0) return null;
+    return data[i - 1].day && data[i - 1].day.training ? 1 : 0;
+  });
+
+  const cTrain = pearson(trainsLagged, pains);
+  const cSleep = pearson(sleeps, pains);
+
+  setCorr('train', cTrain, {
+    pos: 'Trénink den předtím = vyšší bolest. Sniž objem.',
+    neg: 'Trénink den předtím = nižší bolest. Pohyb pomáhá.',
+    neutral: 'Bez jasné vazby.'
+  });
+  setCorr('sleep', cSleep, {
+    pos: 'Více spánku = vyšší bolest? Něco není v pořádku.',
+    neg: 'Lepší spánek = nižší bolest. Chraň spánek.',
+    neutral: 'Bez jasné vazby.'
+  });
+
+  const totalDays = Object.values(state.days).filter(d => d.pain !== null).length;
+  document.getElementById('corr-meta').textContent = totalDays < 14
+    ? `${totalDays}/14 DNÍ`
+    : `${totalDays} DNÍ DAT`;
+}
+
+function setCorr(name, { r, n }, txt) {
+  const v = document.getElementById(`corr-${name}`);
+  const int = document.getElementById(`corr-${name}-int`);
+  const bar = document.getElementById(`corr-${name}-bar`);
+  v.classList.remove('pos', 'neg', 'neutral');
+
+  if (r === null) {
+    v.textContent = '—';
+    v.classList.add('neutral');
+    int.textContent = `Sbírám data // ${n}/14`;
+    bar.style.width = '0';
+    bar.style.left = '50%';
+    bar.classList.remove('neg');
+    return;
+  }
+  v.textContent = (r >= 0 ? '+' : '') + r.toFixed(2);
+  const abs = Math.abs(r);
+  if (abs < 0.2) {
+    v.classList.add('neutral');
+    int.textContent = txt.neutral;
+  } else if (r > 0) {
+    v.classList.add('pos');
+    int.textContent = txt.pos;
+  } else {
+    v.classList.add('neg');
+    int.textContent = txt.neg;
+  }
+  const width = abs * 50;
+  if (r >= 0) {
+    bar.style.left = '50%';
+    bar.style.width = `${width}%`;
+    bar.classList.remove('neg');
+  } else {
+    bar.style.left = `${50 - width}%`;
+    bar.style.width = `${width}%`;
+    bar.classList.add('neg');
+  }
+}
+
+/* ---------- RED FLAGS ---------- */
+function renderFlags() {
+  const flags = [
+    { id: 'missed', text: '2+ ZMEŠKANÉ CHECK-INY PO SOBĚ', active: detect2MissedDays() },
+    { id: 'pain', text: 'BOLEST ROSTE 3 DNY ZA SEBOU', active: detectPainTrend() },
+    { id: 'weight', text: 'VÁHA ROSTE 7 DNÍ ZA SEBOU', active: detectWeightTrend() },
+    { id: 'mob', text: 'BEZ MOBILITY 3+ DNY', active: detectNoMobility() },
+    { id: 'ego', text: 'EGO SESSION DETEKOVÁNA (pain +2 den po tréninku)', active: detectEgoSession() },
+  ];
+  const wrap = document.getElementById('flags-list');
+  wrap.innerHTML = '';
+  flags.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'flag' + (f.active ? ' active' : '');
+    el.innerHTML = `
+      <div class="flag-icon">${f.active ? '!' : '·'}</div>
+      <div class="flag-text">${f.text}</div>
+      <div class="flag-status">${f.active ? 'ACTIVE' : 'OK'}</div>
+    `;
+    wrap.appendChild(el);
+  });
+  const active = flags.filter(f => f.active).length;
+  document.getElementById('flag-count').textContent = `${active} ACTIVE`;
+}
+
+function detect2MissedDays() {
+  // 2 days in a row with NO check-in data (any field filled)
+  let missed = 0;
+  for (let i = 1; i <= 3; i++) {
+    const d = addDays(todayISO(), -i);
+    if (d < state.start) break;
+    const day = state.days[d];
+    const hasData = day && (day.pain !== null || day.weight !== null || day.energy !== null);
+    if (!hasData) missed++;
+    else missed = 0;
+    if (missed >= 2) return true;
+  }
+  return false;
+}
+
+function detectPainTrend() {
+  const pains = [];
+  for (let i = 0; i < 5; i++) {
+    const d = addDays(todayISO(), -i);
+    const day = state.days[d];
+    if (day && day.pain !== null) pains.unshift(day.pain);
+  }
+  if (pains.length < 3) return false;
+  // Check last 3 strictly increasing
+  const last3 = pains.slice(-3);
+  return last3[0] < last3[1] && last3[1] < last3[2];
+}
+
+function detectWeightTrend() {
+  const weights = [];
+  for (let i = 0; i < 10; i++) {
+    const d = addDays(todayISO(), -i);
+    const day = state.days[d];
+    if (day && day.weight !== null) weights.unshift(day.weight);
+  }
+  if (weights.length < 7) return false;
+  const last7 = weights.slice(-7);
+  // strictly non-decreasing AND total rise ≥ 0.5kg to filter noise
+  for (let i = 1; i < last7.length; i++) {
+    if (last7[i] < last7[i - 1]) return false;
+  }
+  return (last7[6] - last7[0]) >= 0.5;
+}
+
+function detectNoMobility() {
+  let missed = 0;
+  for (let i = 0; i < 5; i++) {
+    const d = addDays(todayISO(), -i);
+    const day = state.days[d];
+    if (!day || !day.mobility) missed++;
+    else break;
+  }
+  return missed >= 3;
+}
+
+function detectEgoSession() {
+  // Look back 14 days for: training day, then next day pain jumped by ≥2
+  for (let i = 1; i < 14; i++) {
+    const dPrev = addDays(todayISO(), -i);
+    const dNext = addDays(todayISO(), -i + 1);
+    const prev = state.days[dPrev];
+    const next = state.days[dNext];
+    if (prev && next && prev.training && prev.pain !== null && next.pain !== null) {
+      if (next.pain - prev.pain >= 2) return true;
+    }
+  }
+  return false;
+}
+
+/* ---------- MD SCORE ---------- */
+function calcMDScore() {
+  // CONSISTENCY: % of last 14 days with check-in (pain logged)
+  let checkins = 0, daysCounted = 0;
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(todayISO(), -i);
+    if (d < state.start) break;
+    daysCounted++;
+    const day = state.days[d];
+    if (day && day.pain !== null) checkins++;
+  }
+  const cons = daysCounted > 0 ? (checkins / daysCounted) : 0;
+
+  // SOBRIETY: streak / 90
+  let streak = 0;
+  let cursor = todayISO();
+  while (true) {
+    const day = state.days[cursor];
+    if (!day) {
+      if (cursor < state.start) break;
+      if (cursor === todayISO() && streak === 0) {
+        cursor = addDays(cursor, -1);
+        continue;
+      }
+      break;
+    }
+    if (day.alcohol === true) break;
+    streak++;
+    cursor = addDays(cursor, -1);
+    if (cursor < state.start) break;
+  }
+  const sob = Math.min(1, streak / 90);
+
+  // RECOVERY: 1 - (avg pain / 10) over last 14 days, weighted by sleep adequacy
+  let painSum = 0, painN = 0, sleepSum = 0, sleepN = 0;
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(todayISO(), -i);
+    const day = state.days[d];
+    if (day) {
+      if (day.pain !== null) { painSum += day.pain; painN++; }
+      if (day.sleep !== null) { sleepSum += day.sleep; sleepN++; }
+    }
+  }
+  const avgPain = painN > 0 ? painSum / painN : 5;
+  const avgSleep = sleepN > 0 ? sleepSum / sleepN : 7;
+  const painScore = 1 - (avgPain / 10);
+  const sleepScore = Math.min(1, avgSleep / 8);
+  const rec = (painScore * 0.6 + sleepScore * 0.4);
+
+  // MOBILITY: % of last 14 days with mobility=true
+  let mob = 0, mobN = 0;
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(todayISO(), -i);
+    if (d < state.start) break;
+    mobN++;
+    const day = state.days[d];
+    if (day && day.mobility) mob++;
+  }
+  const mobScore = mobN > 0 ? mob / mobN : 0;
+
+  // MISSIONS: avg completion ratio across last 4 weeks
+  const weekKeys = Object.keys(state.weeks).sort().slice(-4);
+  let misSum = 0, misN = 0;
+  weekKeys.forEach(wk => {
+    const w = state.weeks[wk];
+    let done = 0;
+    MISSIONS.forEach(m => {
+      done += Math.min(w[m.code] || 0, m.target);
+    });
+    misSum += done / MISSION_TARGET_TOTAL;
+    misN++;
+  });
+  // Also include current week
+  const currentWeek = getWeek(getWeekKey(todayISO()));
+  let curDone = 0;
+  MISSIONS.forEach(m => { curDone += Math.min(currentWeek[m.code] || 0, m.target); });
+  if (misN === 0) {
+    misSum = curDone / MISSION_TARGET_TOTAL;
+    misN = 1;
+  }
+  const mis = misSum / misN;
+
+  // Weighted total out of 100
+  const total = cons * MD_WEIGHTS.cons + sob * MD_WEIGHTS.sob + rec * MD_WEIGHTS.rec
+    + mobScore * MD_WEIGHTS.mob + mis * MD_WEIGHTS.mis;
+
+  return {
+    total: Math.round(total),
+    cons: Math.round(cons * 100),
+    sob: Math.round(sob * 100),
+    rec: Math.round(rec * 100),
+    mob: Math.round(mobScore * 100),
+    mis: Math.round(mis * 100),
+  };
+}
+
+function renderMDScore() {
+  const s = calcMDScore();
+  document.getElementById('md-num').textContent = s.total;
+
+  // Ring stroke offset (circumference = 2*pi*68 ≈ 427)
+  const C = 427;
+  const offset = C - (s.total / 100) * C;
+  document.getElementById('md-ring').style.strokeDashoffset = offset;
+
+  // Bars
+  ['cons', 'sob', 'rec', 'mob', 'mis'].forEach(k => {
+    document.getElementById(`md-${k}`).style.width = `${s[k]}%`;
+    document.getElementById(`md-${k}-v`).textContent = s[k];
+  });
+
+  // Tier label
+  let tier = 'BASE';
+  if (s.total >= 85) tier = 'ELITE';
+  else if (s.total >= 70) tier = 'OPERATOR';
+  else if (s.total >= 50) tier = 'BUILDER';
+  else if (s.total >= 30) tier = 'FOUNDATION';
+  document.getElementById('md-tier').textContent = `// ${tier}`;
+}
+
+/* ---------- WINS ---------- */
+function renderWins() {
+  const list = document.getElementById('wins-list');
+  list.innerHTML = '';
+  const wins = (state.wins || []).slice().reverse();
+  document.getElementById('wins-count').textContent = `${wins.length} LOGGED`;
+  wins.forEach((w, idx) => {
+    const realIdx = state.wins.length - 1 - idx;
+    const el = document.createElement('div');
+    el.className = 'win';
+    el.innerHTML = `
+      <div class="win-tag ${w.type.toLowerCase()}">${w.type}</div>
+      <div class="win-text">${escapeHtml(w.text)}</div>
+      <div class="win-date">${w.date}</div>
+      <button class="win-del" data-idx="${realIdx}">×</button>
+    `;
+    list.appendChild(el);
+  });
+  list.querySelectorAll('.win-del').forEach(b => {
+    b.addEventListener('click', () => {
+      state.wins.splice(parseInt(b.dataset.idx), 1);
+      saveState();
+      renderWins();
+    });
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------- TOAST ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- RENDER ALL ---------- */
+function renderAll() {
+  renderPhase();
+  renderTraffic();
+  renderMetrics();
+  renderStreak();
+  renderMissions();
+  renderWeightChart();
+  renderPainChart();
+  renderCorrelations();
+  renderFlags();
+  renderMDScore();
+  renderWins();
+}
+
+/* ---------- FORM HANDLERS ---------- */
+document.getElementById('checkin-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const today = getDay(todayISO());
+  const w = document.getElementById('in-weight').value;
+  const p = document.getElementById('in-pain').value;
+  const en = document.getElementById('in-energy').value;
+  const c = document.getElementById('in-cravings').value;
+  const s = document.getElementById('in-sleep').value;
+  if (w !== '') today.weight = parseFloat(w);
+  if (p !== '') today.pain = parseInt(p);
+  if (en !== '') today.energy = parseInt(en);
+  if (c !== '') today.cravings = parseInt(c);
+  if (s !== '') today.sleep = parseFloat(s);
+  saveState();
+  e.target.reset();
+  renderAll();
+  toast('CHECK-IN SAVED');
+});
+
+document.getElementById('toggle-mobility').addEventListener('click', () => {
+  const today = getDay(todayISO());
+  today.mobility = !today.mobility;
+  saveState();
+  renderAll();
+  toast(today.mobility ? 'MOBILITY ✓' : 'MOBILITY UNDO');
+});
+
+document.getElementById('toggle-alcohol').addEventListener('click', () => {
+  const today = getDay(todayISO());
+  if (today.alcohol === true) {
+    if (confirm('Označit dnešek jako STŘÍZLIVÝ? (zruší předchozí alcohol log)')) {
+      today.alcohol = false;
+    }
+  } else {
+    if (confirm('LOGNOUT ALCOHOL? Streak se resetuje.')) {
+      today.alcohol = true;
+    }
+  }
+  saveState();
+  renderAll();
+});
+
+document.getElementById('win-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const type = document.getElementById('win-type').value;
+  const text = document.getElementById('win-text').value.trim();
+  if (!text) return;
+  state.wins = state.wins || [];
+  state.wins.push({ type, text, date: todayISO() });
+  saveState();
+  e.target.reset();
+  renderWins();
+  toast('WIN LOGGED');
+});
+
+// Quick metric click → opens prompt
+document.querySelectorAll('.metric').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const name = m.dataset.metric;
+    if (name === 'mobility') {
+      document.getElementById('toggle-mobility').click();
+      return;
+    }
+    const labels = {
+      weight: ['Váha v kg', 0.1, 50, 200],
+      pain: ['Pain 0–10', 1, 0, 10],
+      energy: ['Energy 0–10', 1, 0, 10],
+      cravings: ['Cravings 0–10', 1, 0, 10],
+      sleep: ['Sleep hodiny', 0.5, 0, 14],
+    };
+    if (!labels[name]) return;
+    const [label, step, min, max] = labels[name];
+    const today = getDay(todayISO());
+    const cur = today[name];
+    const val = prompt(label + (cur !== null ? ` (současně: ${cur})` : ''));
+    if (val === null || val === '') return;
+    const n = step >= 1 ? parseInt(val) : parseFloat(val);
+    if (isNaN(n) || n < min || n > max) { alert(`Mimo rozsah ${min}–${max}`); return; }
+    today[name] = n;
+    saveState();
+    renderAll();
+    toast(`${name.toUpperCase()} // ${n}`);
+  });
+});
+
+// Export / Import / Reset
+document.getElementById('export-btn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mountaindog-${todayISO()}.json`;
+  a.click();
+  toast('EXPORTED');
+});
+document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());
+document.getElementById('import-file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      if (!imported.start || !imported.days) throw new Error('Neplatný formát');
+      state = imported;
+      state.wins = state.wins || [];
+      state.weeks = state.weeks || {};
+      saveState();
+      renderAll();
+      toast('IMPORTED');
+    } catch (err) {
+      alert('Chyba při importu: ' + err.message);
+    }
+  };
+  reader.readAsText(f);
+});
+document.getElementById('reset-btn').addEventListener('click', () => {
+  if (confirm('SMAZAT VŠECHNA DATA? Tato akce je nevratná. Doporučuji nejdřív EXPORT JSON.')) {
+    if (confirm('Opravdu? Druhé potvrzení.')) {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { start: todayISO(), days: {}, wins: [], weeks: {} };
+      saveState();
+      renderAll();
+      toast('RESET COMPLETE');
+    }
+  }
+});
+
+// Mark today as training day if any mission was checked today
+// (auto-set training=true on mission click — done in renderMissions)
+const _origMissionClick = renderMissions;
+// (already handled via week structure; we also flip today.training when missions get incremented)
+// Simpler: track training from missions tally.
+function syncTrainingFromMissions() {
+  const wk = getWeekKey(todayISO());
+  const week = getWeek(wk);
+  const today = getDay(todayISO());
+  // Heuristic: if any mission incremented today, training=true
+  // Use a simple flag on today
+  if (today._lastMissionTouch === todayISO()) today.training = true;
+}
+
+// Patch mission click to mark training day
+document.addEventListener('click', e => {
+  if (e.target.classList && e.target.classList.contains('mission-check')) {
+    const today = getDay(todayISO());
+    today.training = true;
+    today._lastMissionTouch = todayISO();
+    saveState();
+  }
+});
+
+renderAll();
+</script>
+
+</body>
+</html>
