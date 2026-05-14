@@ -2,7 +2,12 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MTN DOG">
 <title>MOUNTAIN DOG // OPERATOR DASHBOARD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,6 +131,8 @@
   .btn-primary { background: var(--signal); color: var(--bg-0); border-color: var(--signal); }
   .btn-primary:hover { background: var(--signal-hot); border-color: var(--signal-hot); color: var(--bg-0); }
   .btn-danger:hover { border-color: var(--red); color: var(--red); }
+  .btn .short { display: none; }
+  .btn .full { display: inline; }
 
   /* PHASE BAR */
   .phasebar {
@@ -816,6 +823,383 @@
     transition: transform 0.3s cubic-bezier(.2,.8,.2,1);
   }
   .toast.show { transform: translateX(0); }
+
+  /* =============================================================
+     MOBILE OPTIMIZATIONS — applied below 768px
+     ============================================================= */
+  @media (max-width: 768px) {
+    html, body {
+      font-size: 14px;
+      background-size: 24px 24px;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    body {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* TOPBAR — compact, no clock, smaller actions */
+    .topbar {
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 10px 14px;
+      padding-top: max(10px, env(safe-area-inset-top));
+    }
+    .topbar .logo { gap: 8px; }
+    .topbar .logo-mark { width: 28px; height: 28px; border-width: 2px; }
+    .topbar .logo-mark::after { inset: 4px; }
+    .topbar h1 { font-size: 13px; letter-spacing: 0.14em; }
+    .topbar h1 small { font-size: 8px; margin-top: 2px; letter-spacing: 0.2em; }
+    .topbar .clock { display: none; }
+    .topbar .actions { gap: 4px; }
+    .topbar .actions .btn {
+      padding: 8px 10px;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      min-width: 44px;
+      min-height: 36px;
+    }
+    .btn .short { display: inline; }
+    .btn .full { display: none; }
+
+    /* PILLAR — auto scroll, smaller */
+    .pillar {
+      gap: 14px;
+      padding: 8px 14px;
+      font-size: 8px;
+      letter-spacing: 0.18em;
+    }
+    .pillar span::before { margin-right: 4px; }
+
+    /* PHASE BAR — stack vertically */
+    .phasebar {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+    .phasebar > div:first-child {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .phasebar .day-num { font-size: 28px; }
+    .phasebar .label { font-size: 9px; letter-spacing: 0.2em; }
+    .phase-track { width: 100%; height: 10px; }
+    .phase-block {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding: 5px 8px;
+      text-align: center;
+    }
+
+    /* MAIN — tight padding */
+    main {
+      padding: 12px 14px 40px;
+    }
+    .row { gap: 12px; margin-bottom: 12px; }
+
+    /* PANELS — flatten corner accents on small screens */
+    .panel::before, .panel::after { width: 8px; height: 8px; }
+    .panel-head {
+      padding: 10px 12px;
+    }
+    .panel-head h2 {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+    }
+    .panel-head h2 .code { margin-right: 6px; }
+    .panel-head .meta {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+    .panel-body { padding: 12px; }
+
+    /* TRAFFIC LIGHT — bigger and more prominent */
+    .traffic {
+      gap: 14px;
+      padding: 16px 14px;
+    }
+    .traffic-light {
+      width: 48px;
+      height: 48px;
+    }
+    .traffic-text .status-label { font-size: 18px; letter-spacing: 0.06em; }
+    .traffic-text .status-rule { font-size: 11px; line-height: 1.4; margin-top: 6px; }
+
+    /* METRICS GRID — 2 cols, bigger touch targets */
+    .metrics-grid {
+      grid-template-columns: 1fr 1fr !important;
+    }
+    .metric {
+      padding: 14px 12px;
+      min-height: 80px;
+    }
+    .metric-label {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      margin-bottom: 8px;
+    }
+    .metric-value {
+      font-size: 28px;
+    }
+    .metric-value .small { font-size: 13px; }
+    .metric-bar {
+      margin-top: 10px;
+      height: 4px;
+    }
+
+    /* CHECK-IN FORM — single column with bigger inputs */
+    .input-row {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px;
+      padding: 14px;
+    }
+    .input-field input,
+    .input-field select {
+      padding: 12px 12px;
+      font-size: 16px; /* prevents iOS zoom */
+      min-height: 44px;
+    }
+    .input-field label {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+    }
+    /* Submit button takes full width */
+    .input-row .btn-primary {
+      grid-column: 1 / -1;
+      padding: 14px 18px;
+      font-size: 13px;
+      min-height: 48px;
+    }
+
+    /* Toggle buttons — bigger tap, single column */
+    #toggle-mobility,
+    #toggle-alcohol {
+      padding: 16px !important;
+      font-size: 12px !important;
+      min-height: 52px;
+    }
+    .panel-body > div[style*="grid-template-columns: 1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* SOBER STREAK — even more dramatic on mobile */
+    .streak { padding: 22px 16px; }
+    .streak-num {
+      font-size: 88px;
+      line-height: 0.95;
+    }
+    .streak-label {
+      font-size: 9px;
+      letter-spacing: 0.28em;
+    }
+    .streak-unit { font-size: 10px; margin-top: 10px; }
+    .streak-target { margin-top: 16px; height: 5px; }
+
+    /* MD SCORE — stack ring above bars */
+    .mdscore {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 18px 16px;
+      justify-items: center;
+    }
+    .mdscore-ring {
+      width: 180px;
+      height: 180px;
+    }
+    .mdscore-ring svg { width: 180px; height: 180px; }
+    .mdscore-num .n { font-size: 56px; }
+    .mdscore-num .l { font-size: 10px; letter-spacing: 0.28em; }
+    .mdscore-breakdown { width: 100%; gap: 10px; }
+    .md-bar {
+      grid-template-columns: 100px 1fr 36px;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .md-bar-label { letter-spacing: 0.06em; }
+    .md-bar-track { height: 8px; }
+    .md-bar-val { font-size: 12px; }
+
+    /* MISSIONS — 2 cols, bigger boxes */
+    .missions {
+      grid-template-columns: 1fr 1fr !important;
+    }
+    .mission {
+      padding: 16px 14px;
+      min-height: 130px;
+    }
+    .mission-code {
+      font-size: 40px;
+    }
+    .mission-name {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      margin-top: 10px;
+    }
+    .mission-target {
+      font-size: 20px;
+      margin-top: 14px;
+    }
+    /* MUCH BIGGER tap targets for mission checks */
+    .mission-checks {
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .mission-check {
+      height: 18px;
+      border-width: 2px;
+    }
+    .mission.complete::after {
+      top: 12px;
+      right: 14px;
+      font-size: 18px;
+    }
+
+    /* WEEK PROGRESS */
+    .week-progress {
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+    }
+    .week-progress-text { font-size: 11px; flex-basis: 100%; }
+    .week-progress-pct { font-size: 22px; }
+    .week-progress-track { height: 8px; }
+
+    /* CHARTS — fixed aspect, scrollable if needed */
+    .chart-container {
+      padding: 12px 8px;
+      overflow-x: auto;
+    }
+    .chart-svg {
+      min-width: 100%;
+      height: 200px;
+    }
+    .chart-legend {
+      padding: 0 12px 10px;
+      font-size: 9px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* CORRELATIONS — single column */
+    .corr-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .corr-cell { padding: 14px; }
+    .corr-value { font-size: 32px; }
+    .corr-label { font-size: 9px; letter-spacing: 0.18em; }
+    .corr-interpretation {
+      font-size: 11px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    /* FLAGS — bigger touch */
+    .flag {
+      padding: 14px;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      min-height: 56px;
+    }
+    .flag-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+    }
+    .flag-text { font-size: 12px; line-height: 1.4; }
+    .flag-status { font-size: 9px; }
+
+    /* WINS — bigger touch */
+    .wins-input {
+      grid-template-columns: 1fr !important;
+      gap: 10px;
+      padding: 14px;
+    }
+    .wins-input select,
+    .wins-input input {
+      padding: 12px;
+      font-size: 16px; /* prevents iOS zoom */
+      min-height: 44px;
+    }
+    .wins-input .btn-primary {
+      padding: 14px;
+      font-size: 13px;
+      min-height: 48px;
+    }
+    .win {
+      padding: 14px;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      grid-template-rows: auto auto;
+    }
+    .win-tag {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      padding: 4px 8px;
+    }
+    .win-text {
+      font-size: 13px;
+      line-height: 1.4;
+      grid-column: 1 / -1;
+    }
+    .win-date {
+      font-size: 9px;
+      grid-column: 1;
+    }
+    .win-del {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      justify-self: end;
+      align-self: start;
+      font-size: 22px;
+      padding: 4px 8px;
+      min-width: 32px;
+      min-height: 32px;
+    }
+    .wins-list { max-height: 400px; }
+
+    /* TOAST — full width on mobile */
+    .toast {
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      padding: 14px 16px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 20px 14px;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      margin-top: 28px;
+    }
+  }
+
+  /* Very small phones — extra adjustments */
+  @media (max-width: 380px) {
+    .metrics-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .missions {
+      grid-template-columns: 1fr !important;
+    }
+    .streak-num { font-size: 72px; }
+    .mdscore-ring { width: 160px; height: 160px; }
+    .mdscore-ring svg { width: 160px; height: 160px; }
+    .mdscore-num .n { font-size: 48px; }
+    .md-bar { grid-template-columns: 90px 1fr 32px; font-size: 10px; }
+  }
+
+  /* Landscape on phones — keep grids visible */
+  @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+    .topbar { padding: 6px 14px; }
+    .topbar h1 { font-size: 12px; }
+    .pillar { padding: 6px 14px; font-size: 8px; }
+    main { padding: 10px 14px 30px; }
+  }
 </style>
 </head>
 <body>
@@ -834,9 +1218,9 @@
     </div>
   </div>
   <div class="actions">
-    <button class="btn" id="export-btn">EXPORT JSON</button>
-    <button class="btn" id="import-btn">IMPORT</button>
-    <button class="btn btn-danger" id="reset-btn">RESET</button>
+    <button class="btn" id="export-btn"><span class="full">EXPORT JSON</span><span class="short">↓ JSON</span></button>
+    <button class="btn" id="import-btn"><span class="full">IMPORT</span><span class="short">↑</span></button>
+    <button class="btn btn-danger" id="reset-btn"><span class="full">RESET</span><span class="short">⌫</span></button>
     <input type="file" id="import-file" accept="application/json" style="display:none">
   </div>
 </header>
@@ -918,23 +1302,23 @@
         <form id="checkin-form" class="input-row">
           <div class="input-field">
             <label>WEIGHT</label>
-            <input type="number" step="0.1" id="in-weight" placeholder="109.0">
+            <input type="number" step="0.1" id="in-weight" placeholder="109.0" inputmode="decimal" enterkeyhint="next">
           </div>
           <div class="input-field">
             <label>PAIN 0–10</label>
-            <input type="number" step="1" min="0" max="10" id="in-pain" placeholder="0">
+            <input type="number" step="1" min="0" max="10" id="in-pain" placeholder="0" inputmode="numeric" enterkeyhint="next">
           </div>
           <div class="input-field">
             <label>ENERGY</label>
-            <input type="number" step="1" min="0" max="10" id="in-energy" placeholder="0">
+            <input type="number" step="1" min="0" max="10" id="in-energy" placeholder="0" inputmode="numeric" enterkeyhint="next">
           </div>
           <div class="input-field">
             <label>CRAVINGS</label>
-            <input type="number" step="1" min="0" max="10" id="in-cravings" placeholder="0">
+            <input type="number" step="1" min="0" max="10" id="in-cravings" placeholder="0" inputmode="numeric" enterkeyhint="next">
           </div>
           <div class="input-field">
             <label>SLEEP H</label>
-            <input type="number" step="0.5" min="0" max="14" id="in-sleep" placeholder="7.5">
+            <input type="number" step="0.5" min="0" max="14" id="in-sleep" placeholder="7.5" inputmode="decimal" enterkeyhint="done">
           </div>
           <button type="submit" class="btn btn-primary">CHECK IN</button>
         </form>
@@ -1047,7 +1431,7 @@
         <div class="item"><div class="swatch" style="background:var(--ink-4); height:1px; border-top:1px dashed var(--ink-4);"></div>TREND</div>
       </div>
       <div class="chart-container">
-        <svg id="weight-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="none"></svg>
+        <svg id="weight-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
     </div>
 
@@ -1062,7 +1446,7 @@
         <div class="item"><div class="swatch" style="background:var(--signal);"></div>TRAINING</div>
       </div>
       <div class="chart-container">
-        <svg id="pain-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="none"></svg>
+        <svg id="pain-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
     </div>
   </div>
